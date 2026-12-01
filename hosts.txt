@@ -1,5 +1,5 @@
-# Generated 2026-12-01 21:17 UTC
-# Domains: 96132
+# Generated 2026-12-01 21:19 UTC
+# Domains: 96140
 # Sources:
 #   https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt
 #   https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt
@@ -12356,6 +12356,7 @@
 0.0.0.0 ba61261c39.com
 0.0.0.0 ba69a24a2a.com
 0.0.0.0 baahnj.bezokularow.pl
+0.0.0.0 baaingripes.cfd
 0.0.0.0 baalizekoussogrommet.cfd
 0.0.0.0 baauefhlsruga.online
 0.0.0.0 babaroa.net
@@ -20383,6 +20384,7 @@
 0.0.0.0 cubicalstoner.cyou
 0.0.0.0 cubicmandarin.com
 0.0.0.0 cubistaltumalcaro.qpon
+0.0.0.0 cucacaproic.cfd
 0.0.0.0 cucaido.abphotos.link
 0.0.0.0 cuckooretire.com
 0.0.0.0 cuckootomb.com
@@ -32039,6 +32041,7 @@
 0.0.0.0 frillswinkers.com
 0.0.0.0 frilly-preference.pro
 0.0.0.0 frillyheat.pro
+0.0.0.0 fringewroth.rest
 0.0.0.0 friont.xyz
 0.0.0.0 frippettegmina.com
 0.0.0.0 frisiigudge.qpon
@@ -35410,6 +35413,7 @@
 0.0.0.0 guardlnkcaptcha.com
 0.0.0.0 guardsegment.com
 0.0.0.0 guaribasiltstret.cyou
+0.0.0.0 guayabiprowler.rest
 0.0.0.0 guayabomarshes.cfd
 0.0.0.0 guayabotampoon.rest
 0.0.0.0 gubluhlqzeod.com
@@ -35452,6 +35456,7 @@
 0.0.0.0 guiglen.sbs
 0.0.0.0 guildalpha.com
 0.0.0.0 guildernardoo.qpon
+0.0.0.0 guilderrallied.cfd
 0.0.0.0 guiltlessbasketball.com
 0.0.0.0 guiltymince.com
 0.0.0.0 guiserdewax.com
@@ -42531,6 +42536,7 @@
 0.0.0.0 jp.ppgamingproxy.lol
 0.0.0.0 jp.rian-rian.com
 0.0.0.0 jp24tv.live
+0.0.0.0 jp4x5b6xtlvlypc7ik7ercr63q.rest
 0.0.0.0 jp84434.com
 0.0.0.0 jpaatr.astellas.jp
 0.0.0.0 jpackipmxsufz.online
@@ -57536,6 +57542,7 @@
 0.0.0.0 oleanaonerous.cyou
 0.0.0.0 olebcnoveqtgn.site
 0.0.0.0 olechhxgjcngk.site
+0.0.0.0 oleinstrays.rest
 0.0.0.0 olenahunchy.cfd
 0.0.0.0 olgusnxobcokr.online
 0.0.0.0 olhcreogha.in
@@ -81583,6 +81590,7 @@
 0.0.0.0 topicmagnitude.com
 0.0.0.0 topkickgarlion.cyou
 0.0.0.0 topkickimmi.com
+0.0.0.0 topkicksinamay.cfd
 0.0.0.0 toplaunch.net
 0.0.0.0 toplist.raidrush.ws
 0.0.0.0 toplist.sk
