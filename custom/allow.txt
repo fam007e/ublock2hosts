@@ -1,0 +1,2 @@
+# Domains to never block (also removes their subdomains from the output).
+# example-cdn-you-need.com

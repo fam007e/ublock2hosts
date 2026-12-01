@@ -1,0 +1,12 @@
+# uBlock Origin built-in lists
+https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt
+https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt
+https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/badware.txt
+https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/quick-fixes.txt
+# uBO unbreak list: supplies @@ exceptions so you don't break sites
+https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/unbreak.txt
+# EasyList / EasyPrivacy (uBO defaults)
+https://raw.githubusercontent.com/easylist/easylist/gh-pages/easylist.txt
+https://raw.githubusercontent.com/easylist/easylist/gh-pages/easyprivacy.txt
+# Malicious URLs (uBO default)
+https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-hosts-online.txt

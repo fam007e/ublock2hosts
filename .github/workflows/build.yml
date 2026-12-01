@@ -1,0 +1,36 @@
+name: Build hosts
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # daily
+  workflow_dispatch:
+  push:
+    paths:
+      - "sources.txt"
+      - "excludes.txt"
+      - "custom/**"
+      - "convert.py"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python convert.py
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add hosts.txt
+          if git diff --cached --quiet -I '^# Generated'; then
+            echo "No changes"
+          else
+            git commit -m "Update hosts $(date -u +%F)"
+            git push
+          fi

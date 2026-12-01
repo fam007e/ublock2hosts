@@ -1,0 +1,2 @@
+# Your own domains to block, one per line. Always included.
+# example-tracker.com

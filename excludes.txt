@@ -1,0 +1,5 @@
+# Hosts lists already enabled in your AdAway. Domains in these are left out of
+# hosts.txt so you don't download duplicates. Delete lines to disable.
+https://adaway.org/hosts.txt
+https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext
+https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
