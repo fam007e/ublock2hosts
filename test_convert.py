@@ -96,6 +96,42 @@ class ConvertTests(unittest.TestCase):
             self.assertEqual(result, 1)
             self.assertEqual(output.read_text(), "existing output\n")
 
+    def test_exclude_summary_reports_failed_feeds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            sources = tmp_path / "sources.txt"
+            excludes = tmp_path / "excludes.txt"
+            output = tmp_path / "hosts.txt"
+            sources.write_text("https://filters.example/list\n")
+            excludes.write_text(
+                "https://exclude.example/working\n"
+                "https://exclude.example/unavailable\n"
+            )
+
+            def fake_fetch(src):
+                if src == "https://filters.example/list":
+                    return "||ads.example.com^\n"
+                if src == "https://exclude.example/working":
+                    return "0.0.0.0 tracker.example.com\n"
+                raise OSError("network down")
+
+            stderr = io.StringIO()
+            with patch.object(convert.sys, "argv", [
+                "convert.py",
+                "--sources", str(sources),
+                "--excludes", str(excludes),
+                "--out", str(output),
+            ]), patch.object(convert, "fetch", side_effect=fake_fetch), \
+                    contextlib.redirect_stderr(stderr):
+                result = convert.main()
+
+            self.assertEqual(result, 0)
+            self.assertIn(
+                "Exclude feeds: 1/2 fetched; 1 failed; 1 unique domains parsed",
+                stderr.getvalue(),
+            )
+            self.assertIn("0.0.0.0 ads.example.com", output.read_text())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -38,7 +38,8 @@ exceptions but cannot override custom allow rules. Duplicate domains are
 written once, and domains already present in an exclude list are omitted
 only by exact hostname match. A source download failure aborts the build
 instead of publishing a partial hosts file; exclude-feed failures warn and
-continue without applying those exclusions.
+continue without applying those exclusions, and the build reports how many
+exclude feeds loaded, failed, and how many unique domains they provided.
 
 ## Run locally
 

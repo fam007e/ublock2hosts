@@ -152,6 +152,9 @@ def main():
 
     if not excludes_path.is_file():
         print(f"WARN: failed {args.excludes}: file not found", file=sys.stderr)
+        exclude_sources = []
+    else:
+        exclude_sources = read_list(excludes_path)
 
     for src in read_list(ROOT / args.sources):
         try:
@@ -178,11 +181,22 @@ def main():
 
     # Drop what your other AdAway sources already cover (keeps this file small).
     existing = set()
-    for src in read_list(ROOT / args.excludes):
+    exclude_loaded = 0
+    exclude_failures = 0
+    for src in exclude_sources:
         try:
-            existing |= extract_hosts_domains(fetch(src))
+            domains = extract_hosts_domains(fetch(src))
         except Exception as e:
             print(f"WARN: failed exclude {src}: {e}", file=sys.stderr)
+            exclude_failures += 1
+        else:
+            exclude_loaded += 1
+            existing |= domains
+    print(
+        f"Exclude feeds: {exclude_loaded}/{len(exclude_sources)} fetched; "
+        f"{exclude_failures} failed; {len(existing)} unique domains parsed",
+        file=sys.stderr,
+    )
     if existing:
         before = len(block)
         block = {d for d in block if d not in existing or d in custom_block}
