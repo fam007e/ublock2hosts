@@ -33,6 +33,13 @@ These are dropped because DNS cannot enforce them: cosmetic rules (`##`), script
 
 Run with `--no-third-party` to skip `$third-party` rules if something breaks.
 
+Custom allow rules have the highest priority. Custom block rules override uBO
+exceptions but cannot override custom allow rules. Duplicate domains are
+written once, and domains already present in an exclude list are omitted
+only by exact hostname match. A source download failure aborts the build
+instead of publishing a partial hosts file; exclude-feed failures warn and
+continue without applying those exclusions.
+
 ## Run locally
 
 ```

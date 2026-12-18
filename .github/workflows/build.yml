@@ -10,6 +10,7 @@ on:
       - "excludes.txt"
       - "custom/**"
       - "convert.py"
+      - "test_convert.py"
 
 permissions:
   contents: write
@@ -22,6 +23,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - run: python -m unittest -v test_convert.py
       - run: python convert.py
       - name: Commit if changed
         run: |

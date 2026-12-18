@@ -102,6 +102,35 @@ def covered_by(domain: str, parents: set) -> bool:
     return any(".".join(parts[i:]) in parents for i in range(len(parts)))
 
 
+def resolve_blocks(block: set, allow: set, custom_block: set, custom_allow: set) -> set:
+    source_blocks = {d for d in block if not covered_by(d, allow | custom_allow)}
+    custom_blocks = {d for d in custom_block if not covered_by(d, custom_allow)}
+    return source_blocks | custom_blocks
+
+
+def extract_hosts_domains(text: str) -> set:
+    domains = set()
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith(("#", "!")):
+            continue
+
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+
+        m = HOSTS_LINE_RE.match(line)
+        if m:
+            domain = m.group(1).lower()
+        else:
+            # Also accept a bare hostname in an exclude list.
+            domain = line.lower()
+
+        if valid_domain(domain):
+            domains.add(domain)
+    return domains
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sources", default="sources.txt")
@@ -111,13 +140,29 @@ def main():
     ap.add_argument("--no-third-party", action="store_true")
     args = ap.parse_args()
 
+    sources_path = ROOT / args.sources
+    excludes_path = ROOT / args.excludes
     block, allow = set(), set()
     used = []
+    failures = []
+
+    if not sources_path.is_file():
+        print(f"WARN: failed {args.sources}: file not found", file=sys.stderr)
+        failures.append(args.sources)
+
+    if not excludes_path.is_file():
+        print(f"WARN: failed {args.excludes}: file not found", file=sys.stderr)
+
     for src in read_list(ROOT / args.sources):
         try:
             b, a = parse_filters(fetch(src), not args.no_third_party)
         except Exception as e:
             print(f"WARN: failed {src}: {e}", file=sys.stderr)
+            failures.append(src)
+            continue
+        if not b and not a:
+            print(f"ERROR: {src} yielded no rules", file=sys.stderr)
+            failures.append(src)
             continue
         print(f"{src}: +{len(b)} block, +{len(a)} allow", file=sys.stderr)
         block |= b
@@ -127,19 +172,15 @@ def main():
     # Your own rules
     custom_block = {d.lower() for d in read_list(ROOT / "custom/block.txt") if valid_domain(d.lower())}
     custom_allow = {d.lower() for d in read_list(ROOT / "custom/allow.txt") if valid_domain(d.lower())}
-    allow |= custom_allow
-
-    # uBO exceptions unblock the domain and its subdomains; custom block wins over them.
-    block = {d for d in block if not covered_by(d, allow)} | (custom_block - custom_allow)
+    # uBO exceptions unblock a domain and its subdomains. Custom blocks win uBO
+    # exceptions, but custom allow rules always win both kinds of block rules.
+    block = resolve_blocks(block, allow, custom_block, custom_allow)
 
     # Drop what your other AdAway sources already cover (keeps this file small).
     existing = set()
     for src in read_list(ROOT / args.excludes):
         try:
-            for line in fetch(src).splitlines():
-                m = HOSTS_LINE_RE.match(line.strip())
-                if m:
-                    existing.add(m.group(1).lower())
+            existing |= extract_hosts_domains(fetch(src))
         except Exception as e:
             print(f"WARN: failed exclude {src}: {e}", file=sys.stderr)
     if existing:
@@ -147,13 +188,25 @@ def main():
         block = {d for d in block if d not in existing or d in custom_block}
         print(f"excluded {before - len(block)} already in your other sources", file=sys.stderr)
 
+    # Never publish a partial file or commit an incomplete replacement.
+    if failures:
+        print(
+            f"ERROR: {len(failures)} source(s) failed; hosts.txt was not changed",
+            file=sys.stderr,
+        )
+        return 1
+    if not block:
+        print("ERROR: no domains to write; hosts.txt was not changed", file=sys.stderr)
+        return 1
+
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     header = [f"# Generated {now}", f"# Domains: {len(block)}", "# Sources:"]
     header += [f"#   {s}" for s in used] + ["#   custom/block.txt", ""]
     body = [f"0.0.0.0 {d}" for d in sorted(block)]
     (ROOT / args.out).write_text("\n".join(header + body) + "\n")
     print(f"wrote {args.out}: {len(block)} domains", file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
