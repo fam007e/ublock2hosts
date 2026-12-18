@@ -6,7 +6,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 import convert
-from convert import covered_by, extract_hosts_domains, parse_filters, resolve_blocks
+from convert import (
+    covered_by,
+    domain_drop_percent,
+    extract_hosts_domains,
+    parse_filters,
+    read_domain_count,
+    resolve_blocks,
+)
 
 
 class ConvertTests(unittest.TestCase):
@@ -74,6 +81,127 @@ class ConvertTests(unittest.TestCase):
             {"ads.example.com", "tracker.example.com", "bare.example.net"},
         )
 
+    def test_domain_count_baseline_and_drop_calculation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "hosts.txt"
+            self.assertIsNone(read_domain_count(path))
+
+            path.write_text("# Generated today\n# Domains: 100\n")
+            self.assertEqual(read_domain_count(path), 100)
+
+            path.write_text("# no domain count\n")
+            self.assertIsNone(read_domain_count(path))
+
+        self.assertAlmostEqual(domain_drop_percent(89, 100), 11)
+        self.assertIsNone(domain_drop_percent(101, 100))
+        self.assertIsNone(domain_drop_percent(0, 0))
+
+    def test_drop_guard_aborts_without_overwriting_and_supports_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sources.txt").write_text("https://filters.example/list\n")
+            (root / "excludes.txt").write_text("")
+            output = root / "generated-hosts.txt"
+            previous_output = "# Generated yesterday\n# Domains: 100\nprevious data\n"
+            output.write_text(previous_output)
+            (root / "hosts.txt").write_text("# Domains: 1000\n")
+
+            def run(args, count=80):
+                stderr = io.StringIO()
+                with patch.object(convert, "ROOT", root), \
+                        patch.object(
+                            convert.sys,
+                            "argv",
+                            ["convert.py", "--out", output.name, *args],
+                        ), patch.object(
+                            convert,
+                            "fetch",
+                            return_value="\n".join(
+                                f"||ads{i}.example.com^" for i in range(count)
+                            ),
+                        ), \
+                        contextlib.redirect_stderr(stderr):
+                    result = convert.main()
+                return result, stderr.getvalue()
+
+            result, stderr = run([])
+            self.assertEqual(result, 1)
+            self.assertIn("domain count fell from 100 to 80 (20.00%)", stderr)
+            self.assertIn("--max-drop 20", stderr)
+            self.assertEqual(output.read_text(), previous_output)
+
+            result, _ = run(["--max-drop", "15"])
+            self.assertEqual(result, 1)
+            self.assertEqual(output.read_text(), previous_output)
+
+            result, _ = run(["--max-drop", "0"])
+            self.assertEqual(result, 1)
+            self.assertEqual(output.read_text(), previous_output)
+
+            result, _ = run(["--max-drop", "20"])
+            self.assertEqual(result, 0)
+            self.assertIn("# Domains: 80", output.read_text())
+
+            output.write_text(previous_output)
+            result, _ = run(["--max-drop", "10"], count=90)
+            self.assertEqual(result, 0)
+            self.assertIn("# Domains: 90", output.read_text())
+
+            output.write_text("# Generated yesterday\n# Domains: 44\n")
+            result, stderr = run([], count=39)
+            self.assertEqual(result, 1)
+            self.assertIn("domain count fell from 44 to 39 (11.36%)", stderr)
+            self.assertIn("--max-drop 11.37", stderr)
+
+            result, stderr = run(["--max-drop", "11.37"], count=39)
+            self.assertEqual(result, 0)
+            self.assertIn("domain-count drop check passed", stderr)
+            self.assertIn("# Domains: 39", output.read_text())
+
+    def test_negative_max_drop_is_rejected(self):
+        with patch.object(convert.sys, "argv", ["convert.py", "--max-drop", "-1"]), \
+                contextlib.redirect_stderr(io.StringIO()), \
+                self.assertRaises(SystemExit) as exc:
+            convert.main()
+        self.assertEqual(exc.exception.code, 2)
+
+    def test_drop_guard_skips_missing_baseline_and_allows_growth(self):
+        for baseline in (None, "not a hosts file\n"):
+            with self.subTest(baseline=baseline), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "sources.txt").write_text("https://filters.example/list\n")
+                (root / "excludes.txt").write_text("")
+                if baseline is not None:
+                    (root / "hosts.txt").write_text(baseline)
+                stderr = io.StringIO()
+                with patch.object(convert, "ROOT", root), \
+                        patch.object(convert.sys, "argv", ["convert.py"]), \
+                        patch.object(
+                            convert,
+                            "fetch",
+                            return_value="||ads.example.com^\n",
+                        ), contextlib.redirect_stderr(stderr):
+                    result = convert.main()
+                self.assertEqual(result, 0)
+                self.assertIn("domain-count drop check skipped", stderr.getvalue())
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sources.txt").write_text("https://filters.example/list\n")
+            (root / "excludes.txt").write_text("")
+            (root / "hosts.txt").write_text("# Domains: 1\n")
+            stderr = io.StringIO()
+            with patch.object(convert, "ROOT", root), \
+                    patch.object(convert.sys, "argv", ["convert.py"]), \
+                    patch.object(
+                        convert,
+                        "fetch",
+                        return_value="||ads.example.com^\n||tracker.example.com^\n",
+                    ), contextlib.redirect_stderr(stderr):
+                result = convert.main()
+            self.assertEqual(result, 0)
+            self.assertIn("# Domains: 2", (root / "hosts.txt").read_text())
+
     def test_failed_filter_source_does_not_change_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -107,6 +235,7 @@ class ConvertTests(unittest.TestCase):
                 "https://exclude.example/working\n"
                 "https://exclude.example/unavailable\n"
             )
+            output.write_text("# Domains: 1\n")
 
             def fake_fetch(src):
                 if src == "https://filters.example/list":
@@ -116,11 +245,11 @@ class ConvertTests(unittest.TestCase):
                 raise OSError("network down")
 
             stderr = io.StringIO()
-            with patch.object(convert.sys, "argv", [
+            with patch.object(convert, "ROOT", tmp_path), \
+                    patch.object(convert.sys, "argv", [
                 "convert.py",
-                "--sources", str(sources),
-                "--excludes", str(excludes),
-                "--out", str(output),
+                "--sources", sources.name,
+                "--excludes", excludes.name,
             ]), patch.object(convert, "fetch", side_effect=fake_fetch), \
                     contextlib.redirect_stderr(stderr):
                 result = convert.main()

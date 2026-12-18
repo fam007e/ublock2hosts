@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "17 3 * * *"   # daily
   workflow_dispatch:
+    inputs:
+      max_drop:
+        description: Maximum allowed domain-count decrease (%)
+        required: false
+        default: 10
+        type: number
   push:
     paths:
       - "sources.txt"
@@ -11,6 +17,7 @@ on:
       - "custom/**"
       - "convert.py"
       - "test_convert.py"
+      - ".github/workflows/build.yml"
 
 permissions:
   contents: write
@@ -19,12 +26,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - run: python -m unittest -v test_convert.py
-      - run: python convert.py
+      - name: Convert lists
+        env:
+          MAX_DROP: ${{ inputs.max_drop }}
+        run: |
+          if [ -n "$MAX_DROP" ]; then
+            python convert.py --max-drop "$MAX_DROP"
+          else
+            python convert.py
+          fi
       - name: Commit if changed
         run: |
           git config user.name "github-actions"

@@ -13,6 +13,7 @@ Usage:
 import argparse
 import datetime as dt
 import ipaddress
+import math
 import re
 import sys
 import urllib.request
@@ -30,6 +31,7 @@ DOMAIN_RE = re.compile(
 # ||domain^   ||domain^|   ||domain^$opts   ||domain$opts
 NET_RULE_RE = re.compile(r"^(@@)?\|\|([^\^/$|*]+)(?:\^\|?|\|)?(?:\$(.*))?$")
 HOSTS_LINE_RE = re.compile(r"^(?:0\.0\.0\.0|127\.0\.0\.1|::1?|::)\s+(\S+)")
+DOMAIN_COUNT_RE = re.compile(r"^# Domains:\s*(\d+)\s*$")
 
 
 def fetch(src: str) -> str:
@@ -131,6 +133,23 @@ def extract_hosts_domains(text: str) -> set:
     return domains
 
 
+def read_domain_count(path: Path):
+    if not path.is_file():
+        return None
+    with path.open(encoding="utf-8", errors="replace") as f:
+        for line in f:
+            match = DOMAIN_COUNT_RE.match(line.rstrip("\r\n"))
+            if match:
+                return int(match.group(1))
+    return None
+
+
+def domain_drop_percent(current: int, previous: int):
+    if previous <= 0 or current >= previous:
+        return None
+    return (previous - current) / previous * 100
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sources", default="sources.txt")
@@ -138,8 +157,18 @@ def main():
                     help="hosts lists you already use in AdAway; their domains are skipped")
     ap.add_argument("--out", default="hosts.txt")
     ap.add_argument("--no-third-party", action="store_true")
+    ap.add_argument(
+        "--max-drop",
+        type=float,
+        default=10,
+        metavar="PERCENT",
+        help="maximum allowed domain-count decrease from the existing output (default: 10%%)",
+    )
     args = ap.parse_args()
+    if not math.isfinite(args.max_drop) or not 0 <= args.max_drop <= 100:
+        ap.error("--max-drop must be a finite percentage between 0 and 100")
 
+    output_path = ROOT / args.out
     sources_path = ROOT / args.sources
     excludes_path = ROOT / args.excludes
     block, allow = set(), set()
@@ -205,19 +234,45 @@ def main():
     # Never publish a partial file or commit an incomplete replacement.
     if failures:
         print(
-            f"ERROR: {len(failures)} source(s) failed; hosts.txt was not changed",
+            f"ERROR: {len(failures)} source(s) failed; {args.out} was not changed",
             file=sys.stderr,
         )
         return 1
     if not block:
-        print("ERROR: no domains to write; hosts.txt was not changed", file=sys.stderr)
+        print(f"ERROR: no domains to write; {args.out} was not changed", file=sys.stderr)
         return 1
+
+    previous_count = read_domain_count(output_path)
+    if previous_count is None:
+        print(
+            f"INFO: no valid '# Domains: N' baseline in {args.out}; "
+            "domain-count drop check skipped",
+            file=sys.stderr,
+        )
+    else:
+        drop = domain_drop_percent(len(block), previous_count)
+        if drop is not None and drop > args.max_drop:
+            override = math.ceil(drop * 100) / 100
+            print(
+                f"ERROR: refusing to replace {args.out}: domain count fell from "
+                f"{previous_count} to {len(block)} ({drop:.2f}%), exceeding "
+                f"--max-drop {args.max_drop:g}%. Override with --max-drop "
+                f"{override:g} or set max_drop in workflow_dispatch.",
+                file=sys.stderr,
+            )
+            return 1
+        change = "no decrease" if drop is None else f"{drop:.2f}% decrease"
+        print(
+            f"INFO: domain-count drop check passed: {previous_count} -> "
+            f"{len(block)} ({change}; limit {args.max_drop:g}%)",
+            file=sys.stderr,
+        )
 
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     header = [f"# Generated {now}", f"# Domains: {len(block)}", "# Sources:"]
     header += [f"#   {s}" for s in used] + ["#   custom/block.txt", ""]
     body = [f"0.0.0.0 {d}" for d in sorted(block)]
-    (ROOT / args.out).write_text("\n".join(header + body) + "\n")
+    output_path.write_text("\n".join(header + body) + "\n")
     print(f"wrote {args.out}: {len(block)} domains", file=sys.stderr)
     return 0
 

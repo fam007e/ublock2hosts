@@ -40,6 +40,10 @@ only by exact hostname match. A source download failure aborts the build
 instead of publishing a partial hosts file; exclude-feed failures warn and
 continue without applying those exclusions, and the build reports how many
 exclude feeds loaded, failed, and how many unique domains they provided.
+The build aborts if the generated domain count drops by more than 10% from
+the current `hosts.txt` header. Override the limit with
+`python convert.py --max-drop PERCENT` or the `max_drop` input when manually
+dispatching the workflow. Missing or invalid prior counts skip this check.
 
 ## Run locally
 
