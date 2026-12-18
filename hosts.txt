@@ -1,5 +1,5 @@
-# Generated 2026-12-18 02:24 UTC
-# Domains: 99240
+# Generated 2026-12-18 02:45 UTC
+# Domains: 99243
 # Sources:
 #   https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt
 #   https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt
@@ -7647,6 +7647,7 @@
 0.0.0.0 afy11.net
 0.0.0.0 afyads.com
 0.0.0.0 afzaspjhyo.in
+0.0.0.0 afzoahwrfvzcl.site
 0.0.0.0 ag.divcom.com
 0.0.0.0 agaenteitor.com
 0.0.0.0 again-agreement.com
@@ -25497,6 +25498,7 @@
 0.0.0.0 dlgzwnalpxske.site
 0.0.0.0 dlh1.hilton.com
 0.0.0.0 dlh8c15zw7vfn.cloudfront.net
+0.0.0.0 dlhdbngmxpwmr.online
 0.0.0.0 dlhjgdhonjcsq.website
 0.0.0.0 dlied6.bytes.tcdnos.com
 0.0.0.0 dlied6.yz.tcdnos.com
@@ -28274,6 +28276,7 @@
 0.0.0.0 ek8.voyage-prive.com
 0.0.0.0 ekalpuvefezyo.website
 0.0.0.0 ekamsply.com
+0.0.0.0 ekbaoaqhjrxpl.online
 0.0.0.0 ekbndmhjnoxin.space
 0.0.0.0 ekcdojssgniji.site
 0.0.0.0 ekcwpdoanxcsl.online
