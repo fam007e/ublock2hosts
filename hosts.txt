@@ -1,5 +1,5 @@
 # Generated 2026-12-18 03:17 UTC
-# Domains: 99251
+# Domains: 99252
 # Sources:
 #   https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt
 #   https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt
@@ -38217,6 +38217,7 @@
 0.0.0.0 hmiozovxgweym.site
 0.0.0.0 hmixfbvzhnh.com
 0.0.0.0 hmjyvj.glamira.it
+0.0.0.0 hmkqqiynngjow.website
 0.0.0.0 hmlvxk.julian-fashion.com
 0.0.0.0 hmmagmmfcrld.com
 0.0.0.0 hmmjtuwoseygq.space
