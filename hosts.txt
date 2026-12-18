@@ -1,5 +1,5 @@
-# Generated 2026-12-18 02:45 UTC
-# Domains: 99243
+# Generated 2026-12-18 03:17 UTC
+# Domains: 99251
 # Sources:
 #   https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt
 #   https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt
@@ -25036,6 +25036,7 @@
 0.0.0.0 dinkiesdauded.rest
 0.0.0.0 dinklyablates.com
 0.0.0.0 dinmansennas.com
+0.0.0.0 dinmontreoillobola.cyou
 0.0.0.0 dinnedtarpon.click
 0.0.0.0 dinnerquartz.com
 0.0.0.0 dinocraft-test.animocabrands.com
@@ -36730,6 +36731,7 @@
 0.0.0.0 gw.foodymange.com
 0.0.0.0 gwalaissexruj.site
 0.0.0.0 gwaqanrpzkknt.website
+0.0.0.0 gwarsmztctlpp.website
 0.0.0.0 gwbaxdwwmlmzm.site
 0.0.0.0 gwbhpuwndhkot.site
 0.0.0.0 gwbrjedlctayr.site
@@ -45901,6 +45903,7 @@
 0.0.0.0 ktlhehgts.com
 0.0.0.0 ktlwulkjhxmhb.space
 0.0.0.0 ktmvzffnawzug.space
+0.0.0.0 ktmzpmweodjmz.online
 0.0.0.0 ktnffoevvbaco.site
 0.0.0.0 ktnhxgllzhmhp.site
 0.0.0.0 ktniifnh.com
@@ -49413,6 +49416,7 @@
 0.0.0.0 lrfctq.wordans.co.uk
 0.0.0.0 lrfikwde.com
 0.0.0.0 lrgermany.wolterskluwer.com
+0.0.0.0 lrgvzpepabsdd.space
 0.0.0.0 lrhayaqsckgrw.site
 0.0.0.0 lrhgxfdxkjhvy.site
 0.0.0.0 lrhkpzszyrhzl.site
@@ -54943,6 +54947,7 @@
 0.0.0.0 mkwntx.pinkpanda.de
 0.0.0.0 mkwvbwevslxfc.website
 0.0.0.0 mkwweb-whatsapp.com
+0.0.0.0 mkxf1bjz7f19k6umzb.cfd
 0.0.0.0 mkyafpcctqmyi.website
 0.0.0.0 mkyebumhdrhsg.store
 0.0.0.0 mkzpqu.sungboon.com
@@ -57004,6 +57009,7 @@
 0.0.0.0 neverforgettab.com
 0.0.0.0 neverthelessdepression.com
 0.0.0.0 neverveto.com
+0.0.0.0 nevynuwupyroke.com
 0.0.0.0 new-incoming.email
 0.0.0.0 new-platinum.tokyo
 0.0.0.0 new-programmatic.com
@@ -61009,6 +61015,7 @@
 0.0.0.0 ozdoir.meundies.com
 0.0.0.0 ozelmedikal.com
 0.0.0.0 ozf4iek3.xyz
+0.0.0.0 ozfcriebzdsiw.website
 0.0.0.0 ozfisiodlybdi.site
 0.0.0.0 ozfxwlyarvwzy.site
 0.0.0.0 ozikxjdxczhbg.online
@@ -97219,6 +97226,7 @@
 0.0.0.0 yjndyqxuzly.com
 0.0.0.0 yjonbxthuxllt.website
 0.0.0.0 yjopmnjbxlgys.site
+0.0.0.0 yjorrx61773427jni5n99z6pt7fyiz68ewyipvk.rest
 0.0.0.0 yjotqzesimahl.online
 0.0.0.0 yjpehuogudsoy.site
 0.0.0.0 yjpgxf.svsound.com
